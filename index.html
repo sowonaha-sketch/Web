@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>รักนะผกาแก้ว</title>
+  <style>
+    :root{
+      --accent:#ff6b9a;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial;
+    }
+    html,body{height:100%;margin:0}
+    body{
+      background: radial-gradient(ellipse at bottom, rgba(10,10,30,1) 0%, rgba(3,4,23,1) 60%);
+      color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+    .space{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .stars, .stars2, .nebula{position:absolute;inset:0;background-repeat:repeat;opacity:0.9}
+    .stars{background-image: radial-gradient(#ffffff 0.8px, transparent 0);background-size: 20px 20px;animation: drift 120s linear infinite;opacity:0.6;filter:blur(0.3px)}
+    .stars2{background-image: radial-gradient(#ffffff 1px, transparent 0);background-size: 40px 40px;animation: driftReverse 200s linear infinite;opacity:0.35;filter:blur(1px)}
+    .nebula{background: radial-gradient( circle at 10% 20%, rgba(120,46,185,0.15), transparent 8%),radial-gradient( circle at 80% 80%, rgba(12,180,255,0.08), transparent 10%),radial-gradient( circle at 60% 30%, rgba(255,120,150,0.06), transparent 12%);mix-blend-mode: screen;animation: nebMove 80s linear infinite}
+    @keyframes drift{from{background-position:0 0}to{background-position:2000px 1500px}}
+    @keyframes driftReverse{from{background-position:0 0}to{background-position:-1500px -1200px}}
+    @keyframes nebMove{0%{transform:translate(0,0)}50%{transform:translate(-150px,80px)}100%{transform:translate(0,0)}}
+    .card{position:relative;z-index:2;max-width:720px;width:92%;padding:36px;border-radius:18px;background:rgba(255,255,255,0.03);backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,0.6);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+    .cta{appearance:none;border:0;padding:14px 20px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#ff9ab8);color:white;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,154,0.18)}
+    .stage{position:relative;height:260px;width:100%;display:flex;align-items:center;justify-content:center}
+    .heart-wrap{width:140px;height:140px;display:grid;place-items:center;opacity:0;transform:scale(0.5);transition:all .6s ease}
+    .heart-wrap.show{opacity:1;transform:scale(1)}
+    .heart{width:100px;height:90px;cursor:pointer;user-select:none;transition:transform .2s ease}
+    .pulse{animation:pulse 900ms cubic-bezier(.2,.9,.2,1) both}
+    @keyframes pulse{0%{transform:scale(0.6)}40%{transform:scale(1.15)}70%{transform:scale(0.95)}100%{transform:scale(1)}}
+    .pieces{position:absolute;inset:0;pointer-events:none}
+    .piece{position:absolute;width:28px;height:28px}
+    .letter{width:120px;height:90px;border-radius:10px;background:linear-gradient(180deg,#fff,#fdf6f9);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.35);cursor:pointer;transform:translateY(30px) scale(0.9);opacity:0;transition:all 420ms cubic-bezier(.2,.9,.2,1)}
+    .letter.show{opacity:1;transform:translateY(0) scale(1)}
+    .paper{position:absolute;top:50%;left:50%;transform:translate(-50%,-20%);width:320px;max-width:90%;padding:22px;border-radius:10px;background:#fff;box-shadow:0 20px 50px rgba(2,6,23,0.6);opacity:0;transition:all 420ms cubic-bezier(.2,.9,.2,1)}
+    .paper.show{opacity:1;transform:translate(-50%, -50%)}
+    .hint{opacity:0.9;color: #f0d9e1}
+    .love{font-size:1.5rem;font-weight:bold;color:#ff6b9a;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="space"><div class="stars"></div><div class="stars2"></div><div class="nebula"></div></div>
+  <main class="card">
+    <h1>ถึงแฟนของที่รักของฉานน</h1>
+    <p class="lead">ช่วงนีเค้ารู้สึกคิดถึงและเสียใจ... ถ้าหนูยังฟังเค้าอยู่ ลองอ่านดูนะ</p>
+    <div class="stage"><div class="heart-wrap" id="heartArea">
+      <svg class="heart" id="heart" viewBox="0 0 32 29.6"><path fill="#ff6b9a" d="M23.6 0c-2.9 0-5.4 1.6-6.6 4-1.2-2.4-3.7-4-6.6-4C4.7 0 0 4.9 0 10.5 0 18 8.9 23 16 29.6 23.1 23 32 18 32 10.5 32 4.9 27.3 0 23.6 0z"/></svg>
+      <div class="pieces" id="pieces"></div>
+    </div></div>
+    <button class="cta" id="mainBtn">ลองกดปุ่มนี้สิ</button>
+    <div class="hint" id="hintText"></div>
+    <div class="letter" id="letter"><div class="emoji">💌</div></div>
+    <div class="paper" id="paper"><div class="love" id="loveText">รักนะผกาแก้ว</div></div>
+  </main>
+  <script>
+    const mainBtn = document.getElementById('mainBtn');
+    const heartWrap = document.getElementById('heartArea');
+    const heart = document.getElementById('heart');
+    const hint = document.getElementById('hintText');
+    const piecesEl = document.getElementById('pieces');
+    const letter = document.getElementById('letter');
+    const paper = document.getElementById('paper');
+    const loveText = document.getElementById('loveText');
+    let state='start',clickCount=0,messageIndex=0;
+    const messages=[
+      "รักนะผกาแก้ว..🥹",
+      "ขอบคุณที่อยู่ข้างกันเสมอ",
+      "เค้าจะดูแลหนูตลอดไป",
+      "พี่ขอบคุณมากๆนะ ที่ยังคอยมีเวลาให้พี่ ยังสนใจพี่อยู่",
+      "ไม่มีวันไหนที่พี่ไม่รักหนูหรอก",
+      "เวลาผ่านไปแค่ไหน เค้าก็ยังจะรักหนูเหมือนเดิม..❤️",
+      "ถึงโลกใบนี้จะใจร้ายกับหนูแค่ไหน เค้าก็จะยังอยู่เคียงข้างหนูนะ🥺",
+      "รู้ไหมว่า..",
+      "ทุกๆคืนทุกๆวัน พี่รอคอยและคอยรอแชทหนูอย่างบ้าคลั่ง",
+      "จนสุดท้าย สิ่งที่พี่คาดหวังเกินไปมันก็ทำให้ศูนย์เปล่า",
+      "จนพี่รู้ได้ว่า..",
+      "หนูเป็นคนที่ใช่ของพี่จริงๆ และดีที่สุดของพี่จริงๆ",
+      "เชื่อไหมว่า",
+      "ชีวิตนี้ไม่มีใครดีไปเท่าหนูแล้ว",
+      "หนูคือทุกอย่างของพี่ หนูคือของหวงของพี่",
+      "ถ้าหนูหายไปจริงๆ ชีวิตนี้เค้าคงไม่เหลืออะไรไว้ฮีลใจแล้ว💔",
+      "แต่กลับกัน ตรงที่ว่าหนูยังคอยอยู่เคียงข้างเค้า..❤️‍🩹",
+      "จากใจเค้าที่หนูหายไปนานๆ..",
+      "มันเป็นแบบนี้เลย 💔",
+      "💔",
+      "แต่เอ๊ะ!?... หนูกลับมาแล้ว",
+      "💔",
+      "❤️‍🩹",
+      "❤️",
+      "💖",
+      "มันดีขึ้นเรื่อยๆอย่างไม่ทันรู้ตัว",
+      "เอาง่ายๆคือ หนูมันก็เหมือนผ้าห่มผืนนึง",
+      "ที่เค้าชอบเอาไว้ห่ม ตอนเหน็บหนาว",
+      "ชีวิตมันช่างหนาวเมื่อไม่มีหนู",
+      "หนูคือยาชั้นดี ในการรักษาใจพี่ไว้ได้♥️🥹",
+      "ในวันที่หนูหรือพี่ป่วยขึ้นมา",
+      "เราสองคน ต่างฝ่ายต่างเป็นห่วงกันเสมอ",
+      "เราสองคนเป็นเนื้อคู่ที่แท้จริง",
+      "ไม่มีใครมาreplaceพี่แทนหนูได้อีก!",
+      "แล้ว",
+      "อย่าลืมที่เราสัญญาไว้นะคะ",
+      "'ใครหายไปก่อนแพ้..'",
+      "..นะคะ🥺",
+      "ถ้าหนูกดอ่านมาถึงตรงนี้ได้ เค้าถือว่าขอบคุณมากๆเลยนะ",
+      "จบแล้ว🫶🏻",
+      "บอกว่าจบแล้วว",
+      "ยังจะกดมาอีกก😆",
+      "ไอแฟนนน อย่าดื้ออ",
+      "อ่ยยแฟนนน กดมาอีกแล้วว",
+      "หมดแย้วว!! แฟนน",
+      "...",
+      "จาหยุดมั้ย ฮึ!",
+      "งั้นขอฝากอะไรอย่างนุง",
+      "อยากวนกลับไปบอกว่า.."
+    ];
+
+    mainBtn.addEventListener('click',()=>{
+      if(state!=='start')return;
+      heartWrap.classList.add('show');
+      hint.textContent='ลองกดหัวใจ 3 ครั้งสิ';
+      state='awaiting3';
+    });
+
+    heart.addEventListener('click',()=>{
+      if(state!=='awaiting3')return;
+      clickCount++;
+      heart.classList.remove('pulse');void heart.offsetWidth;heart.classList.add('pulse');
+      hint.textContent=`กดแล้ว ${clickCount} ครั้ง`;
+      if(clickCount>=3){state='breaking';hint.textContent='';setTimeout(breakHeartIntoLetter,500);}
+    });
+
+    function breakHeartIntoLetter(){
+      piecesEl.innerHTML='';
+      const rect=heart.getBoundingClientRect(),parentRect=heartWrap.getBoundingClientRect();
+      const cx=rect.left+rect.width/2-parentRect.left,cy=rect.top+rect.height/2-parentRect.top;
+      const colors=['#ff6b9a','#ff3f78','#ff9fb7','#ffd2e0'];
+      for(let i=0;i<10;i++){
+        const el=document.createElement('div');el.className='piece';el.style.left=(cx-12)+'px';el.style.top=(cy-12)+'px';const size=18+Math.floor(Math.random()*14);el.style.width=size+'px';el.style.height=size+'px';
+        el.innerHTML=`<svg viewBox='0 0 32 29.6' width='${size}' height='${size}'><path fill='${colors[i%colors.length]}' d='M23.6 0c-2.9 0-5.4 1.6-6.6 4-1.2-2.4-3.7-4-6.6-4C4.7 0 0 4.9 0 10.5 0 18 8.9 23 16 29.6 23.1 23 32 18 32 10.5 32 4.9 27.3 0 23.6 0z'/></svg>`;
+        piecesEl.appendChild(el);
+        const angle=Math.random()*Math.PI*2,dist=80+Math.random()*160,rot=(Math.random()*360)|0,dur=800+Math.random()*700;
+        el.animate([{transform:`translate(0,0) rotate(0deg)`,opacity:1},{transform:`translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) rotate(${rot}deg)`,opacity:1},{transform:`translate(${Math.cos(angle)*dist*1.2}px,${Math.sin(angle)*dist*1.2+30}px) rotate(${rot*2}deg)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.9,.2,1)'});
+      }
+      heart.style.opacity='0';
+      setTimeout(()=>{letter.classList.add('show');state='letterShown';},900);
+    }
+
+    letter.addEventListener('click',()=>{
+      if(state!=='letterShown')return;
+      paper.classList.add('show');
+      loveText.textContent = messages[messageIndex];
+      messageIndex = (messageIndex + 1) % messages.length;
+    });
+  </script>
+</body>
+</html>
